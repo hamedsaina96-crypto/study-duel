@@ -2,28 +2,33 @@
 
 Study Duel is a mobile-first study game. Players can create a private two-person room, invite an opponent with an eight-character code, and generate questions from their own study material.
 
-## No account required
+## Accounts and leaderboard
 
-- No email, password, sign-up, or user profile.
-- Each browser creates a random anonymous player ID and keeps it locally.
-- The room code is the invitation credential. Share it only with the person you want in the room.
-- A room supports two players in this first multiplayer milestone.
+- Email/password authentication is being added with Supabase Auth.
+- Public player profiles store a display name, total points, and wins.
+- Profile reads are restricted to signed-in users by Row Level Security.
+- Clients cannot directly write points or wins. A trusted, server-validated match flow must award points.
+- Supabase project URL and publishable key are supplied as build-time environment variables; never expose a service-role key in the browser.
 
 ## Current stack
 
 - Cloudflare Workers + vinext
 - Cloudflare Workers AI for quiz generation
 - Cloudflare Durable Objects with SQLite-backed storage for room state and WebSocket updates
+- Supabase Auth + Postgres profiles and leaderboard
 
 ## Current status
 
-The first multiplayer milestone includes anonymous room creation/joining, a live player list, connection status, and a ready check. The full duel flow is still being built: private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet.
+The app has an initial email/password account panel and SQL schema for profiles and leaderboard. These changes require a Supabase project, environment variables, running `supabase/schema.sql`, and a new deployment before they are live.
+
+The multiplayer milestone currently includes room creation/joining, a live player list, connection status, and a ready check. Private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet. Points must not be awarded from browser-side quiz state; scoring needs server-side answer validation first.
 
 ## Privacy and security notes
 
 - Study material and answer keys must remain private to each player; do not broadcast them in room state.
-- An eight-character room code grants access to that room. Do not post invite links publicly.
-- Anonymous IDs are browser-local. Clearing site data or switching browsers/devices creates a new identity; there is no account recovery.
+- An eight-character room code grants access to that room. Share it only with the intended opponent.
+- Profile rows are readable only to authenticated users. Clients have no write policy for scores.
+- Do not put a Supabase service-role key in client code or public environment variables.
 - Add rate limits, room expiry, abuse protection, and stronger validation before a public launch.
 
 ## Deploy
