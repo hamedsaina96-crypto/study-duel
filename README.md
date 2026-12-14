@@ -1,34 +1,31 @@
-# Study Duel — starter project
+# Study Duel
 
-This is the first runnable foundation: responsive Persian/English interface, Supabase email-link authentication, room creation/joining, and server-side AI generation of exactly five multiple-choice questions from pasted study text.
+Study Duel is a mobile-first study game. Players can create a private two-person room, invite an opponent with an eight-character code, and generate questions from their own study material.
 
-## 1) Requirements
-- Node.js 20+
-- A Supabase project
-- An OpenAI API key (API usage may cost money; ChatGPT subscription does not include API credits)
+## No account required
 
-## 2) Configure Supabase
-1. Create a project at https://supabase.com
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. In Project Settings > API, copy the Project URL and anon/public key.
-4. In Authentication > URL Configuration, set your local Site URL to `http://localhost:3000` while developing. Add your deployed domain later.
+- No email, password, sign-up, or user profile.
+- Each browser creates a random anonymous player ID and keeps it locally.
+- The room code is the invitation credential. Share it only with the person you want in the room.
+- A room supports two players in this first multiplayer milestone.
 
-## 3) Configure the app
-1. Copy `.env.example` to `.env.local`.
-2. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `OPENAI_API_KEY`.
-3. Keep `OPENAI_API_KEY` server-only. Never rename it to `NEXT_PUBLIC_OPENAI_API_KEY`.
+## Current stack
 
-## 4) Run locally
-```bash
-npm install
-npm run dev
-```
-Open http://localhost:3000
+- Cloudflare Workers + vinext
+- Cloudflare Workers AI for quiz generation
+- Cloudflare Durable Objects with SQLite-backed storage for room state and WebSocket updates
 
-## 5) Deploy
-Push the project to GitHub and import it into Vercel. Add the same environment variables in Vercel Project Settings > Environment Variables, then deploy.
+## Current status
 
-## Important current scope
-This starter implements the UI, email OTP login, room create/join, and AI quiz generation endpoint. It is NOT yet the complete production multiplayer game: realtime room subscriptions, PDF/image extraction, readiness synchronization, private answer submission, server-authoritative scoring, simultaneous result reveal, and robust room membership limits still need implementation and security testing before public launch. The SQL policies intentionally keep each player's material and quiz private. Do not expose service-role keys in the browser.
+The first multiplayer milestone includes anonymous room creation/joining, a live player list, connection status, and a ready check. The full duel flow is still being built: private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet.
 
-For a production release, move room joining and quiz generation/submission into authenticated server routes or Supabase Edge Functions, validate membership and round state server-side, and use database RPC/transactions to prevent race conditions.
+## Privacy and security notes
+
+- Study material and answer keys must remain private to each player; do not broadcast them in room state.
+- An eight-character room code grants access to that room. Do not post invite links publicly.
+- Anonymous IDs are browser-local. Clearing site data or switching browsers/devices creates a new identity; there is no account recovery.
+- Add rate limits, room expiry, abuse protection, and stronger validation before a public launch.
+
+## Deploy
+
+The Cloudflare Worker is configured through `cloudflare.config.ts`. Deploy with the project's Cloudflare/vinext deployment workflow after validating the build.
