@@ -6,7 +6,7 @@ type Result={playerId:string;name:string;score:number;total:number};
 type RoomView={code:string;status:"waiting"|"active";round:number;players:{id:string;name:string;ready:boolean;connected:boolean}[];meFinished:boolean;myScore?:{score:number;total:number};opponentFinished:boolean;bothFinished:boolean;results?:Result[];nextReady:boolean;bothNext:boolean};
 
 export default function Home(){
- const [language,setLanguage]=useState<"fa"|"en">("fa"),fa=language==="fa";
+ const [language,setLanguage]=useState<"fa"|"en">("en"),fa=language==="fa";
  const [text,setText]=useState(""),[playerName,setPlayerName]=useState(""),[roomCode,setRoomCode]=useState(""),[playerId,setPlayerId]=useState("");
  const [room,setRoom]=useState<RoomView|null>(null),[roomBusy,setRoomBusy]=useState(false),[roomError,setRoomError]=useState(""),[copied,setCopied]=useState(false);
  const [timerMode,setTimerMode]=useState<"off"|"fast"|"medium"|"slow">("medium");
