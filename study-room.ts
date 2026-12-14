@@ -1,10 +1,12 @@
+import { DurableObject } from "cloudflare:workers";
+
 export type Player = { id: string; name: string; ready: boolean; connected: boolean };
 type Room = { code: string; status: "waiting" | "active"; players: Player[]; createdAt: number };
 type Env = { ROOMS: DurableObjectNamespace };
 
-export class StudyRoom {
+export class StudyRoom extends DurableObject<Env> {
   private state: DurableObjectState;
-  constructor(state: DurableObjectState, _env: Env) { this.state = state; }
+  constructor(state: DurableObjectState, env: Env) { super(state, env); this.state = state; }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
