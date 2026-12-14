@@ -1,36 +1,38 @@
 # Study Duel
 
-Study Duel is a mobile-first study game. Players can create a private two-person room, invite an opponent with an eight-character code, and generate questions from their own study material.
-
-## Accounts and leaderboard
-
-- Email/password authentication is being added with Supabase Auth.
-- Public player profiles store a display name, total points, and wins.
-- Profile reads are restricted to signed-in users by Row Level Security.
-- Clients cannot directly write points or wins. A trusted, server-validated match flow must award points.
-- Supabase project URL and publishable key are supplied as build-time environment variables; never expose a service-role key in the browser.
+Study Duel is a mobile-first, anonymous two-player study game. Each player enters their own study material, receives five questions generated only from that material, and answers privately. Players may use different subjects and languages.
 
 ## Current stack
 
 - Cloudflare Workers + vinext
 - Cloudflare Workers AI for quiz generation
-- Cloudflare Durable Objects with SQLite-backed storage for room state and WebSocket updates
-- Supabase Auth + Postgres profiles and leaderboard
+- Cloudflare Durable Objects and WebSockets for room state and live updates
 
-## Current status
+## Multiplayer flow
 
-The app has an initial email/password account panel and SQL schema for profiles and leaderboard. These changes require a Supabase project, environment variables, running `supabase/schema.sql`, and a new deployment before they are live.
+- Create a room and share its eight-character invite code.
+- Both players join and mark themselves ready.
+- Each player independently pastes their own material and generates a five-question quiz.
+- Each player answers at their own pace. Their material, questions, and answer choices are not sent through room state.
+- A player can finish before the opponent. Their own result is shown privately while the opponent's result remains hidden.
+- When both players finish, both results are revealed to both players.
+- Both players confirm before the next round begins.
 
-The multiplayer milestone currently includes room creation/joining, a live player list, connection status, and a ready check. Private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet. Points must not be awarded from browser-side quiz state; scoring needs server-side answer validation first.\n\n## Per-player answer timer (planned)\n\nEach player will choose their own timer setting independently for their private quiz round: off (no time limit), fast (15 seconds per question), medium (30 seconds per question), or slow (60 seconds per question). One player's timer setting and countdown must never change the opponent's timer. The countdown starts separately for each question; when it reaches zero, that question is locked and the round continues. This belongs in the sequential private-question game flow, not the current all-questions-at-once preview.
+## Independent timer
 
-## Privacy and security notes
+Each player chooses a personal timer setting: off, fast (15 seconds), medium (30 seconds), or slow (60 seconds) per question. The setting is local to that player's browser and does not affect the opponent. A timed-out question is left unanswered and the player can continue.
 
-- Study material and answer keys must remain private to each player; do not broadcast them in room state.
-- An eight-character room code grants access to that room. Share it only with the intended opponent.
-- Profile rows are readable only to authenticated users. Clients have no write policy for scores.
-- Do not put a Supabase service-role key in client code or public environment variables.
-- Add rate limits, room expiry, abuse protection, and stronger validation before a public launch.
+## Accounts and scores
+
+There is no registration, login, profile, leaderboard, or persistent player score. A temporary round result is held in the room only so both players can see the match outcome after both finish; it is cleared when the next round begins.
+
+## Important limitations before a public launch
+
+- Round scores are currently submitted by the browser and are not anti-cheat/server-validated.
+- Room expiry, rate limits, reconnect recovery, and abuse protection should be added before broad public use.
+- The current material input is pasted text; PDF/image extraction is not implemented.
+- A player should share the invite code only with their intended opponent.
 
 ## Deploy
 
-The Cloudflare Worker is configured through `cloudflare.config.ts`. Deploy with the project's Cloudflare/vinext deployment workflow after validating the build.
+The Cloudflare Worker is configured through `cloudflare.config.ts`. Validate the production build and deployment after each change.
