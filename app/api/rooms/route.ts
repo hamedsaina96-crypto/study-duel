@@ -8,9 +8,9 @@ function roomStub(code: string) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json() as { action?: string; code?: string; playerId?: string; name?: string };
+    const body = await request.json() as { action?: string; code?: string; playerId?: string; name?: string; score?: number; total?: number };
     const action = body.action;
-    if (!["create", "join", "ready", "get"].includes(action || "")) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 400 });
+    if (!["create", "join", "ready", "get", "finish", "next"].includes(action || "")) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 400 });
     const code = action === "create" ? crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase() : String(body.code || "").trim().toUpperCase();
     if (!/^[A-Z0-9]{8}$/.test(code)) return NextResponse.json({ error: "کد اتاق معتبر نیست." }, { status: 400 });
     const response = await roomStub(code).fetch("https://room.internal/action", {
