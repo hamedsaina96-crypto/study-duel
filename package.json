@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "cf:init": "npx vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender"
+    "cf:init": "npx vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender",
+    "cf:build": "npm run cf:init && npx vite build",
+    "cf:deploy": "npx vinext-cloudflare deploy"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
