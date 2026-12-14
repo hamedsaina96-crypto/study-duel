@@ -52,6 +52,7 @@ export class StudyRoom {
     if (!room || !room.players.some(p => p.id === playerId)) return new Response("Room or player not found", { status: 404 });
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
+    server.serializeAttachment({ playerId });
     this.state.acceptWebSocket(server);
     const player = room.players.find(p => p.id === playerId)!;
     player.connected = true;
@@ -71,7 +72,7 @@ export class StudyRoom {
   private async refreshConnections() {
     const room = await this.state.storage.get<Room>("room");
     if (!room) return;
-    for (const p of room.players) p.connected = this.state.getWebSockets().some(ws => (ws as WebSocket & { playerId?: string }).playerId === p.id);
+    for (const p of room.players) p.connected = this.state.getWebSockets().some(ws => (ws.deserializeAttachment() as { playerId?: string } | null)?.playerId === p.id);
     await this.state.storage.put("room", room);
     this.broadcast(room);
   }
