@@ -2,10 +2,19 @@ import OpenAI from "openai";
 import { NextResponse } from "next/server";
 export const runtime="nodejs";
 type Question={question:string;options:string[];correctIndex:number;explanation:string};
+function safeErrorMessage(error:unknown){
+ const e=error as {status?:number;code?:string;name?:string};
+ if(e?.status===401)return "کلید OpenAI معتبر نیست یا غیرفعال شده است (401).";
+ if(e?.status===403)return "حساب یا کلید OpenAI اجازه استفاده از این مدل را ندارد (403).";
+ if(e?.status===429)return "محدودیت استفاده یا اعتبار/صورتحساب OpenAI مانع درخواست شده است (429).";
+ if(typeof e?.status==="number"&&e.status>=500)return "سرویس OpenAI موقتاً خطا داده است. کمی بعد دوباره امتحان کن.";
+ if(e?.name==="APIConnectionError")return "ارتباط سرور Cloudflare با OpenAI برقرار نشد.";
+ return "خطای داخلی سرور یا تنظیمات محیط اجرا رخ داده است. کد خطا: SERVER_RUNTIME.";
+}
 export async function POST(request:Request){
  try{
   const key=process.env.OPENAI_API_KEY;
-  if(!key)return NextResponse.json({error:"کلید OPENAI_API_KEY در تنظیمات سرور ثبت نشده است."},{status:503});
+  if(!key)return NextResponse.json({error:"کلید OPENAI_API_KEY در تنظیمات Runtime این Worker پیدا نشد."},{status:503});
   const body=await request.json();
   const source=typeof body.text==="string"?body.text.trim():"";
   const language=body.language==="en"?"English":"Persian";
@@ -23,5 +32,8 @@ export async function POST(request:Request){
   if(!Array.isArray(questions)||questions.length!==count)throw new Error("AI did not return the requested number of questions");
   for(const q of questions)if(typeof q.question!=="string"||!Array.isArray(q.options)||q.options.length!==4||q.options.some(x=>typeof x!=="string")||!Number.isInteger(q.correctIndex)||q.correctIndex<0||q.correctIndex>3||typeof q.explanation!=="string")throw new Error("Invalid question format");
   return NextResponse.json({questions});
- }catch(error){console.error(error);return NextResponse.json({error:"ساخت سؤال ناموفق بود. کلید API و اعتبار سرویس را بررسی کن."},{status:500});}
+ }catch(error){
+  console.error("Study Duel quiz generation failed:",error);
+  return NextResponse.json({error:safeErrorMessage(error)},{status:500});
+ }
 }
