@@ -8,6 +8,15 @@ type Question = {
   explanation: string;
 };
 
+type WorkersAIResult = {
+  response?: string;
+  choices?: Array<{
+    message?: {
+      content?: string | null;
+    };
+  }>;
+};
+
 type WorkersAI = {
   run: (
     model: string,
@@ -15,7 +24,7 @@ type WorkersAI = {
       messages: { role: "system" | "user"; content: string }[];
       chat_template_kwargs?: { enable_thinking?: boolean };
     }
-  ) => Promise<{ response?: string }>;
+  ) => Promise<WorkersAIResult>;
 };
 
 function safeErrorMessage(error: unknown) {
@@ -26,7 +35,7 @@ function safeErrorMessage(error: unknown) {
 }
 
 function parseQuestions(raw: string) {
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  const cleaned = raw.replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start < 0 || end < start) throw new Error("Invalid JSON response");
@@ -62,8 +71,14 @@ export async function POST(request: Request) {
       chat_template_kwargs: { enable_thinking: false }
     });
 
-    if (!result?.response) throw new Error("Empty Workers AI response");
-    const parsed = parseQuestions(result.response);
+    // Gemma 4 returns an OpenAI-compatible choices/message/content shape.
+    // Keep response as a fallback for models using the older Workers AI shape.
+    const raw = result?.choices?.[0]?.message?.content ?? result?.response;
+    if (typeof raw !== "string" || !raw.trim()) {
+      throw new Error("Workers AI returned no text content");
+    }
+
+    const parsed = parseQuestions(raw);
     const questions: Question[] = parsed.questions;
 
     if (!Array.isArray(questions) || questions.length !== count) {
@@ -86,7 +101,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ questions });
   } catch (error) {
-    console.error("Study Duel Workers AI request failed:", error);
+    const e = error as { name?: string; message?: string; status?: number; stack?: string };
+    console.error("Study Duel quiz generation failed:", {
+      name: e?.name,
+      message: e?.message,
+      status: e?.status,
+      stack: e?.stack
+    });
     return NextResponse.json({ error: safeErrorMessage(error) }, { status: 500 });
   }
 }
