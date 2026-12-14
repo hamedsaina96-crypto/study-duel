@@ -21,7 +21,7 @@ Study Duel is a mobile-first study game. Players can create a private two-person
 
 The app has an initial email/password account panel and SQL schema for profiles and leaderboard. These changes require a Supabase project, environment variables, running `supabase/schema.sql`, and a new deployment before they are live.
 
-The multiplayer milestone currently includes room creation/joining, a live player list, connection status, and a ready check. Private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet. Points must not be awarded from browser-side quiz state; scoring needs server-side answer validation first.
+The multiplayer milestone currently includes room creation/joining, a live player list, connection status, and a ready check. Private per-player quiz rounds, answer submission, server-authoritative scoring, and synchronized result reveal are not complete yet. Points must not be awarded from browser-side quiz state; scoring needs server-side answer validation first.\n\n## Per-player answer timer (planned)\n\nEach player will choose their own timer setting independently for their private quiz round: off (no time limit), fast (15 seconds per question), medium (30 seconds per question), or slow (60 seconds per question). One player's timer setting and countdown must never change the opponent's timer. The countdown starts separately for each question; when it reaches zero, that question is locked and the round continues. This belongs in the sequential private-question game flow, not the current all-questions-at-once preview.
 
 ## Privacy and security notes
 
