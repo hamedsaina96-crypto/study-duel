@@ -31,7 +31,15 @@ export default function Home(){
  const winner=room?.results?.length===2?(()=>{const [a,b]=room.results;const av=a.total?a.score/a.total:0,bv=b.total?b.score/b.total:0;return av===bv?null:av>bv?a:b;})():undefined;
  return <main className="page" dir={fa?"rtl":"ltr"}>
  <header className="nav"><div className="brand"><span className="logo">⚔</span>Study Duel</div><select value={language} onChange={e=>setLanguage(e.target.value as "fa"|"en")}><option value="fa">فارسی</option><option value="en">English</option></select></header>
- <section className="hero"><span className="tag">✦ LEARN · DUEL · LEVEL UP</span><h1>{fa?"درس خوندن، این بار دونفره!":"Make studying a duel!"}</h1><p>{fa?"هر بازیکن متن و سؤال‌های مخصوص خودش را دارد؛ تایمر هر نفر هم مستقل است.":"Each player has their own material, questions and independent timer."}</p></section>
+ <section className="panel" style={{display:"grid",gap:12}}>
+  <div><h2 style={{margin:"0 0 6px"}}>{fa?"حالت بازی را انتخاب کن":"Choose a game mode"}</h2><p style={{margin:0,color:"#88839e",fontSize:13}}>{fa?"دو شیوه متفاوت برای مسابقه و تمرین":"Two ways to study and compete"}</p></div>
+  <div className="roomActions">
+    <button type="button" style={{padding:14,border:0,borderRadius:12,background:"#6558d3",color:"white",font: "inherit"}}>{fa?"Quiz · حالت فعلی":"Quiz · Current mode"}</button>
+    <button type="button" onClick={()=>{window.location.href="/quiz-ninja";}} style={{padding:14,border:0,borderRadius:12,background:"#172b49",color:"white",font:"inherit"}}>🥷 Quiz Ninja</button>
+  </div>
+  <small style={{color:"#88839e"}}>{fa?"در Quiz Ninja هر بازیکن درس خودش را بارگذاری می‌کند و سؤال‌ها به زبان همان درس ساخته می‌شوند.":"In Quiz Ninja, each player uploads their own lesson and gets questions in that lesson's language."}</small>
+</section>
+<section className="hero"><span className="tag">✦ LEARN · DUEL · LEVEL UP</span><h1>{fa?"درس خوندن، این بار دونفره!":"Make studying a duel!"}</h1><p>{fa?"هر بازیکن متن و سؤال‌های مخصوص خودش را دارد؛ تایمر هر نفر هم مستقل است.":"Each player has their own material, questions and independent timer."}</p></section>
  <section className="panel"><div className="panelTitle"><span>⚔️</span><div><h2>{fa?"اتاق دوئل":"Duel room"}</h2><p>{fa?"بدون حساب کاربری و ثبت امتیاز؛ فقط با نام نمایشی.":"No accounts and no saved scores; just a display name."}</p></div></div>
  {!room?<><input className="roomInput" value={playerName} onChange={e=>setPlayerName(e.target.value)} maxLength={24} placeholder={fa?"نام نمایشی تو":"Your display name"}/><div className="roomActions"><button disabled={roomBusy||!playerName.trim()} onClick={()=>roomAction("create")}>{fa?"ساخت اتاق":"Create room"}</button><input value={roomCode} onChange={e=>setRoomCode(e.target.value.toUpperCase().slice(0,8))} maxLength={8} placeholder={fa?"کد ۸ رقمی":"8-character code"}/><button disabled={roomBusy||!playerName.trim()||roomCode.length!==8} onClick={()=>roomAction("join")}>{fa?"پیوستن":"Join"}</button></div></>:<>
  <div className="roomCode"><span>{fa?"کد دعوت":"Invite code"}</span><strong>{room.code}</strong><button onClick={copyInvite}>{copied?(fa?"کپی شد":"Copied"):(fa?"کپی لینک":"Copy invite link")}</button></div>
