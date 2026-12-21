@@ -14,9 +14,11 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       AI: bindings.ai(),
       ROOMS: bindings.durableObject({ worker: "study-duel", exportName: "StudyRoom" }),
+      NINJA_ROOMS: bindings.durableObject({ worker: "study-duel", exportName: "NinjaRoom" }),
     },
     exports: {
       StudyRoom: exports.durableObject({ storage: "sqlite" }),
+      NinjaRoom: exports.durableObject({ storage: "sqlite" }),
     },
     observability: {
       enabled: true,
