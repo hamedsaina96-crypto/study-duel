@@ -1,7 +1,7 @@
 import handler from "vinext/server/fetch-handler";
-import { fetchQuizNinja } from "../quiz-ninja/worker";
+import { fetchQuizNinja } from "../quiz-ninja/worker.js";
 export { StudyRoom } from "../study-room";
-export { NinjaRoom } from "../quiz-ninja/worker";
+export { NinjaRoom } from "../quiz-ninja/worker.js";
 
 export default {
   fetch(request: Request, env: any, ctx: ExecutionContext) {
